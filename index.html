@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>範例國小課後照顧班報名</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="page-shell">
+      <section class="form-panel" aria-labelledby="page-title">
+        <header class="page-header">
+          <div class="school-mark" aria-hidden="true">
+            <span>校</span>
+          </div>
+          <div>
+            <p class="kicker">範例國小課後照顧班</p>
+            <h1 id="page-title" hidden></h1>
+            <p class="intro">
+              請家長先閱讀招生簡章，再填寫學生資料。系統會依班級自動判讀目前年級，並依後台設定的報名學期判斷報名年級與可選日數。
+            </p>
+          </div>
+        </header>
+
+        <div class="registration-status" id="registrationStatus" role="status" aria-live="polite">正在載入報名設定…</div>
+
+        <form id="registrationForm" novalidate>
+          <section class="section-block">
+            <div class="section-heading">
+              <span>一</span>
+              <div>
+                <h2>家長確認</h2>
+                <p>請先開啟或下載招生簡章，閱讀後再勾選確認。</p>
+              </div>
+            </div>
+            <div class="brochure-box">
+              <div class="brochure-toolbar">
+                <div>
+                  <strong>招生簡章</strong>
+                  <span id="brochureName">載入中</span>
+                </div>
+                <a id="brochureLink" class="ghost-link" target="_blank" rel="noopener">另開簡章</a>
+              </div>
+              <p class="brochure-note" id="brochureNote">正在載入招生簡章。</p>
+              <p class="brochure-note" id="brochureDownloadRow" hidden><a id="brochureDownload">下載 PDF</a></p>
+            </div>
+            <label class="check-card">
+              <input type="checkbox" name="confirmRules" required disabled>
+              <span>我已閱讀並了解招生簡章、收費與退費相關規定</span>
+            </label>
+          </section>
+
+          <section class="section-block">
+            <div class="section-heading">
+              <span>二</span>
+              <div>
+                <h2>學生與家長資料</h2>
+                <p>班級可輸入二年三班、2 年 3 班或 203，系統會自動判讀年級。</p>
+              </div>
+            </div>
+
+            <div class="grid two">
+              <label class="field">
+                <span>學生姓名</span>
+                <input type="text" name="studentName" autocomplete="name" required>
+              </label>
+
+              <fieldset class="field">
+                <legend>學生性別</legend>
+                <div class="choice-row">
+                  <label><input type="radio" name="gender" value="男" required> 男</label>
+                  <label><input type="radio" name="gender" value="女"> 女</label>
+                </div>
+              </fieldset>
+
+              <label class="field">
+                <span>目前班級</span>
+                <input type="text" name="className" placeholder="例如：二年三班、203" required>
+                <small class="field-note" id="classHint">可輸入中文班級或數字班級，例如二年三班、2 年 3 班、203。</small>
+              </label>
+
+              <label class="field">
+                <span>家長姓名</span>
+                <input type="text" name="parentName" required>
+              </label>
+
+              <label class="field full">
+                <span>家長聯絡電話</span>
+                <input type="tel" name="parentPhone" inputmode="tel" placeholder="例如：0912-345-678" required>
+              </label>
+
+              <label class="field full">
+                <span>Email</span>
+                <input type="email" name="email" autocomplete="email" placeholder="例如：parent@example.com" required>
+              </label>
+            </div>
+          </section>
+
+          <section class="section-block">
+            <div class="section-heading">
+              <span>三</span>
+              <div>
+                <h2>報名內容</h2>
+                <p>系統會依後台設定判斷是否升級，並只顯示該年段可報名的日數。</p>
+              </div>
+            </div>
+
+            <input type="hidden" name="currentGrade" required>
+
+            <div class="grade-result" id="gradeResult" aria-live="polite">
+              請先輸入目前班級，系統會自動判斷報名年級與年段。
+            </div>
+
+            <div class="grade-placeholder" id="gradePlaceholder">
+              尚未判讀到年段
+            </div>
+
+            <div class="grade-panel" data-grade="低年級" hidden>
+              <h3>低年級</h3>
+              <div class="grid two">
+                <fieldset class="field">
+                  <legend>是否報名課後照顧班（放學後至 15:55）</legend>
+                  <div class="choice-row">
+                    <label><input type="radio" name="care_low" value="是" required> 是</label>
+                    <label><input type="radio" name="care_low" value="否"> 否</label>
+                  </div>
+                </fieldset>
+                <fieldset class="field" data-days-for="care_low">
+                  <legend>課後照顧班報名日</legend>
+                  <div class="check-grid">
+                    <label><input type="checkbox" name="careDays_low" value="星期一"> 星期一</label>
+                    <label><input type="checkbox" name="careDays_low" value="星期三"> 星期三</label>
+                    <label><input type="checkbox" name="careDays_low" value="星期四"> 星期四</label>
+                    <label><input type="checkbox" name="careDays_low" value="星期五"> 星期五</label>
+                  </div>
+                </fieldset>
+              </div>
+            </div>
+
+            <div class="grade-panel" data-grade="中年級" hidden>
+              <h3>中年級</h3>
+              <div class="grid two">
+                <fieldset class="field">
+                  <legend>是否報名課後照顧班（放學後至 15:55）</legend>
+                  <div class="choice-row">
+                    <label><input type="radio" name="care_mid" value="是" required> 是</label>
+                    <label><input type="radio" name="care_mid" value="否"> 否</label>
+                  </div>
+                </fieldset>
+                <fieldset class="field" data-days-for="care_mid">
+                  <legend>課後照顧班報名日</legend>
+                  <div class="check-grid">
+                    <label><input type="checkbox" name="careDays_mid" value="星期三"> 星期三</label>
+                    <label><input type="checkbox" name="careDays_mid" value="星期五"> 星期五</label>
+                  </div>
+                </fieldset>
+              </div>
+            </div>
+
+            <div class="grade-panel" data-grade="高年級" hidden>
+              <h3>高年級</h3>
+              <div class="grid two">
+                <fieldset class="field">
+                  <legend>是否報名課後照顧班（放學後至 15:55）</legend>
+                  <div class="choice-row">
+                    <label><input type="radio" name="care_high" value="是" required> 是</label>
+                    <label><input type="radio" name="care_high" value="否"> 否</label>
+                  </div>
+                </fieldset>
+                <fieldset class="field" data-days-for="care_high">
+                  <legend>課後照顧班報名日</legend>
+                  <div class="check-grid">
+                    <label><input type="checkbox" name="careDays_high" value="星期三"> 星期三</label>
+                  </div>
+                </fieldset>
+              </div>
+            </div>
+
+            <div class="shared-options">
+              <div class="grid two">
+                <fieldset class="field">
+                  <legend>是否報名延長照顧（至 18:10）</legend>
+                  <div class="choice-row">
+                    <label><input type="radio" name="extended" value="是" required> 是</label>
+                    <label><input type="radio" name="extended" value="否"> 否</label>
+                  </div>
+                </fieldset>
+
+                <fieldset class="field" id="extendedDays">
+                  <legend>延長照顧報名日</legend>
+                  <div class="check-grid">
+                    <label><input type="checkbox" name="extendedDays" value="星期一"> 星期一</label>
+                    <label><input type="checkbox" name="extendedDays" value="星期二"> 星期二</label>
+                    <label><input type="checkbox" name="extendedDays" value="星期三"> 星期三</label>
+                    <label><input type="checkbox" name="extendedDays" value="星期四"> 星期四</label>
+                    <label><input type="checkbox" name="extendedDays" value="星期五"> 星期五</label>
+                  </div>
+                </fieldset>
+              </div>
+
+              <div class="grid two">
+                <fieldset class="field">
+                  <legend>是否具有補助身分</legend>
+                  <div class="choice-list">
+                    <label><input type="radio" name="subsidy" value="一般生（無補助）" required> 一般生（無補助）</label>
+                    <label><input type="radio" name="subsidy" value="符合補助身分"> 符合補助身分</label>
+                  </div>
+                </fieldset>
+
+                <fieldset class="field" id="subsidyTypes">
+                  <legend>補助身分</legend>
+                  <p class="field-note">可複選，後續請依學校通知繳交證明。</p>
+                  <div class="choice-list">
+                    <label><input type="checkbox" name="subsidyTypes" value="低收入戶"> 低收入戶</label>
+                    <label><input type="checkbox" name="subsidyTypes" value="中低收入戶"> 中低收入戶</label>
+                    <label><input type="checkbox" name="subsidyTypes" value="身心障礙"> 身心障礙</label>
+                    <label><input type="checkbox" name="subsidyTypes" value="原住民學生"> 原住民學生</label>
+                    <label><input type="checkbox" name="subsidyTypes" value="家庭情況特殊學生"> 家庭情況特殊學生</label>
+                    <label><input type="checkbox" name="subsidyTypes" value="家庭突遭變故學生"> 家庭突遭變故學生</label>
+                    <label><input type="checkbox" name="subsidyTypes" value="家戶所得35萬元以下且家戶年利息收入低於2萬元以下學生"> 家戶所得35萬元以下且家戶年利息收入低於2萬元以下學生</label>
+                  </div>
+                </fieldset>
+              </div>
+
+              <label class="field">
+                <span>其他備註</span>
+                <textarea name="notes" rows="4" placeholder="如無可留白"></textarea>
+              </label>
+            </div>
+          </section>
+
+          <section class="notice">
+            <h2>提醒事項</h2>
+            <ul>
+              <li>實際開班與收費方式以學校公告為準。</li>
+              <li>補助身分請依學校通知繳交證明文件。</li>
+              <li>送出後若需修改，請聯絡學校承辦人員。</li>
+              <li>填寫資料僅作課後照顧班報名與行政聯繫使用。</li>
+            </ul>
+          </section>
+
+          <p class="confirmation-notice" id="confirmationNotice" hidden>
+            請再次核對右側報名摘要。目前尚未報名成功，按下「確認報名」後才會完成報名。
+          </p>
+
+          <div class="form-actions">
+            <button class="ghost-button" id="resetButton" type="reset">清除重填</button>
+            <button class="ghost-button" id="editButton" type="button" hidden>返回修改</button>
+            <button class="primary-button" id="submitButton" type="submit">送出報名</button>
+            <button class="primary-button" id="confirmSubmitButton" type="button" hidden>確認報名</button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="summary-panel" aria-live="polite">
+        <h2>報名摘要</h2>
+        <div id="summaryContent" class="summary-empty">送出後會在這裡顯示本次報名內容。</div>
+
+        <section class="lookup-panel" aria-labelledby="lookup-title">
+          <h2 id="lookup-title">查詢報名</h2>
+          <form id="lookupForm" class="lookup-form">
+            <label class="field">
+              <span>學生姓名</span>
+              <input type="text" name="lookupStudentName" required>
+            </label>
+            <label class="field">
+              <span>家長聯絡電話</span>
+              <input type="tel" name="lookupParentPhone" inputmode="tel" required>
+            </label>
+            <button class="ghost-button" type="submit">查詢是否報名成功</button>
+            <p id="lookupMessage" class="settings-message" aria-live="polite"></p>
+          </form>
+          <div id="lookupResult" class="lookup-result" hidden></div>
+        </section>
+      </aside>
+    </main>
+
+    <div class="success-modal" id="pendingDialog" role="dialog" aria-modal="true" aria-labelledby="pendingTitle" hidden>
+      <section class="success-card pending-card">
+        <h2 id="pendingTitle">尚未報名成功</h2>
+        <p id="pendingMessage">目前只是提供您核對報名資訊，尚未完成報名。若資料需要調整，請選擇返回修改；確認資料無誤後，再按下「確認報名」才會完成報名。</p>
+        <div class="modal-actions">
+          <button class="ghost-button" id="pendingEditButton" type="button">返回修改資料</button>
+          <button class="primary-button" id="pendingCloseButton" type="button">繼續核對資料</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="success-modal" id="successDialog" role="dialog" aria-modal="true" aria-labelledby="successTitle" hidden>
+      <section class="success-card">
+        <h2 id="successTitle">您已報名完成</h2>
+        <p id="successMessage">系統已收到本次報名資料。</p>
+        <button class="primary-button" id="successCloseButton" type="button">我知道了</button>
+      </section>
+    </div>
+
+    <script type="module" src="script.js?v=20261208-4"></script>
+  </body>
+</html>

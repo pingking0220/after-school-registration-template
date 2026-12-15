@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>課後照顧班報名後台</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="admin.css?v=20261208-5">
+  </head>
+  <body>
+    <main class="admin-login-shell" id="adminLogin">
+      <section class="admin-login-panel">
+        <p class="kicker">範例國小課後照顧班</p>
+        <h1>後台登入</h1>
+        <form id="adminLoginForm">
+          <label class="field">
+            <span>後台 Email</span>
+            <input type="email" name="adminEmail" autocomplete="username" required>
+          </label>
+          <label class="field">
+            <span>後台密碼</span>
+            <input type="password" name="adminPassword" autocomplete="current-password" required>
+          </label>
+          <button class="primary-button" type="submit">登入後台</button>
+          <p id="loginMessage" class="settings-message" aria-live="polite"></p>
+        </form>
+      </section>
+    </main>
+
+    <main class="admin-shell" id="adminApp" hidden>
+      <header class="admin-header">
+        <div>
+          <p class="kicker">範例國小課後照顧班</p>
+          <h1>報名管理</h1>
+        </div>
+        <div class="admin-actions">
+          <a class="ghost-link" href="index.html" target="_blank" rel="noopener">開啟報名頁</a>
+          <button class="ghost-link" id="logoutButton" type="button">登出</button>
+          <button class="primary-link" id="exportCsvButton" type="button">匯出 CSV</button>
+        </div>
+      </header>
+
+      <section class="stat-grid" aria-label="報名統計">
+        <article>
+          <span>總報名數</span>
+          <strong id="totalCount">0</strong>
+        </article>
+        <article>
+          <span>延長照顧</span>
+          <strong id="extendedCount">0</strong>
+        </article>
+        <article>
+          <span>年段統計</span>
+          <strong id="bandSummary">-</strong>
+        </article>
+        <article>
+          <span>午餐統計</span>
+          <strong id="lunchSummary">-</strong>
+        </article>
+      </section>
+
+      <details class="settings-disclosure">
+        <summary>報名學期設定</summary>
+      <section class="settings-panel">
+        <div>
+          <h2>報名學期設定</h2>
+          <p>學年與學期會顯示在報名摘要；升級規則會影響班級判讀後是否自動升一個年級。</p>
+        </div>
+        <form id="settingsForm" class="settings-form term-settings-form">
+          <label>
+            <span>報名頁面標題（留空使用預設標題）</span>
+            <input type="text" name="pageTitle" maxlength="100" placeholder="115 學年度第 1 學期課後照顧班報名">
+          </label>
+          <label>
+            <span>學年</span>
+            <input type="text" name="schoolYear" inputmode="numeric" pattern="[0-9０-９]+" placeholder="115" required>
+          </label>
+          <label>
+            <span>學期</span>
+            <select name="semester" required>
+              <option value="上學期">上學期</option>
+              <option value="下學期">下學期</option>
+            </select>
+          </label>
+          <label>
+            <span>升級規則</span>
+            <select name="registrationTerm" required>
+              <option value="nextYearFirst">下一學年度上學期（學生升一個年級）</option>
+              <option value="sameYearSecond">本學年度下學期（不升級）</option>
+            </select>
+          </label>
+          <label>
+            <span>開放報名時間</span>
+            <input type="datetime-local" name="registrationOpenAt">
+          </label>
+          <label>
+            <span>關閉報名時間</span>
+            <input type="datetime-local" name="registrationCloseAt">
+          </label>
+          <button class="primary-button" type="submit">儲存設定</button>
+          <p id="settingsMessage" class="settings-message" aria-live="polite"></p>
+        </form>
+      </section>
+      </details>
+
+      <details class="settings-disclosure">
+        <summary>招生簡章設定</summary>
+      <section class="settings-panel">
+        <div>
+          <h2>招生簡章設定</h2>
+          <p>目前簡章：<a id="currentBrochureLink" target="_blank" rel="noopener">載入中</a></p>
+        </div>
+        <form id="brochureForm" class="settings-form" enctype="multipart/form-data">
+          <label>
+            <span>更換 PDF 簡章</span>
+            <input type="file" name="brochure" accept="application/pdf,.pdf" required>
+          </label>
+          <button class="primary-button" type="submit">上傳簡章</button>
+          <p id="brochureMessage" class="settings-message" aria-live="polite"></p>
+        </form>
+      </section>
+      </details>
+
+      <details class="settings-disclosure">
+        <summary>後台帳號管理</summary>
+      <section class="settings-panel account-settings-panel">
+        <div>
+          <h2>後台帳號管理</h2>
+          <p>新增可登入後台的 Email 帳號；移除時只會取消後台權限，不會刪除 Firebase Auth 帳號。</p>
+          <div id="adminAccountsList" class="admin-accounts-list" aria-live="polite"></div>
+        </div>
+        <form id="adminAccountForm" class="settings-form account-settings-form">
+          <label>
+            <span>新增後台 Email</span>
+            <input type="email" name="adminAccountEmail" autocomplete="off" required>
+          </label>
+          <label>
+            <span>初始密碼</span>
+            <input type="password" name="adminAccountPassword" autocomplete="new-password" minlength="6" required>
+          </label>
+          <button class="primary-button" type="submit">新增後台帳號</button>
+          <p id="adminAccountMessage" class="settings-message" aria-live="polite"></p>
+        </form>
+      </section>
+      </details>
+
+      <section class="admin-table-panel">
+        <div class="table-toolbar">
+          <div class="table-toolbar-title">
+            <button class="ghost-link small-action" id="backToGradesButton" type="button" hidden>← 返回年級總覽</button>
+            <h2 id="rosterTitle">報名名冊（依年級）</h2>
+          </div>
+          <div class="table-toolbar-controls">
+            <label class="toolbar-filter">
+              <span>學年度</span>
+              <select id="yearFilter" aria-label="篩選學年度">
+                <option value="">全部學年</option>
+              </select>
+            </label>
+            <label class="toolbar-filter">
+              <span>學期</span>
+              <select id="semesterFilter" aria-label="篩選學期">
+                <option value="">全部學期</option>
+                <option value="上學期">上學期</option>
+                <option value="下學期">下學期</option>
+              </select>
+            </label>
+            <button class="ghost-link small-action" id="exportGradeCsvButton" type="button" hidden>匯出本年級 CSV</button>
+            <input id="searchBox" type="search" placeholder="搜尋學生、班級、家長、電話或 Email">
+          </div>
+        </div>
+
+        <div id="gradeOverview" class="grade-overview" aria-label="各年級報名總覽">
+          <p class="grade-overview-empty">載入中</p>
+        </div>
+
+        <div id="gradeDetailView" hidden>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>送出時間</th><th>學生</th><th>班級</th><th>報名年段</th>
+                  <th>課後照顧</th><th>延長照顧</th><th>午餐</th><th>補助</th>
+                  <th>家長聯絡</th><th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="registrationRows">
+                <tr><td colspan="10">載入中</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <nav class="pagination" aria-label="名冊分頁">
+            <span id="pageInfo" aria-live="polite"></span>
+            <div>
+              <button class="ghost-link" id="prevPage" type="button">上一頁</button>
+              <button class="ghost-link" id="nextPage" type="button">下一頁</button>
+            </div>
+          </nav>
+        </div>
+      </section>
+    </main>
+
+    <div class="admin-modal" id="editDialog" role="dialog" aria-modal="true" aria-labelledby="editTitle" hidden>
+      <section class="admin-modal-card">
+        <div class="modal-heading">
+          <h2 id="editTitle">編輯報名資料</h2>
+          <button class="ghost-link" id="closeEditButton" type="button">關閉</button>
+        </div>
+        <form id="editRegistrationForm" class="edit-registration-form">
+          <label>
+            <span>學生姓名</span>
+            <input type="text" name="studentName" required>
+          </label>
+          <label>
+            <span>性別</span>
+            <select name="gender">
+              <option value="">未填寫</option>
+              <option value="男">男</option>
+              <option value="女">女</option>
+            </select>
+          </label>
+          <label>
+            <span>班級</span>
+            <input type="text" name="className" required>
+          </label>
+          <label>
+            <span>家長姓名</span>
+            <input type="text" name="parentName" required>
+          </label>
+          <label>
+            <span>家長電話</span>
+            <input type="tel" name="parentPhone" required>
+          </label>
+          <label>
+            <span>Email</span>
+            <input type="email" name="email">
+          </label>
+          <label>
+            <span>報名學期</span>
+            <input type="text" name="registrationTerm">
+          </label>
+          <label>
+            <span>目前年級</span>
+            <input type="text" name="currentGrade">
+          </label>
+          <label>
+            <span>報名年級</span>
+            <input type="text" name="enrollmentGrade">
+          </label>
+          <label>
+            <span>報名年段</span>
+            <select name="enrollmentBand">
+              <option value="">未填寫</option>
+              <option value="低年級">低年級</option>
+              <option value="中年級">中年級</option>
+              <option value="高年級">高年級</option>
+            </select>
+          </label>
+          <label>
+            <span>課後照顧</span>
+            <select name="care">
+              <option value="">未填寫</option>
+              <option value="是">是</option>
+              <option value="否">否</option>
+            </select>
+          </label>
+          <label>
+            <span>課後照顧日數</span>
+            <input type="text" name="careDays" placeholder="例：星期三、星期五">
+          </label>
+          <label>
+            <span>延長照顧</span>
+            <select name="extended">
+              <option value="">未填寫</option>
+              <option value="是">是</option>
+              <option value="否">否</option>
+            </select>
+          </label>
+          <label>
+            <span>延長照顧日數</span>
+            <input type="text" name="extendedDays" placeholder="例：星期一、星期三">
+          </label>
+          <label>
+            <span>午餐</span>
+            <input type="text" name="lunch">
+          </label>
+          <label>
+            <span>補助</span>
+            <input type="text" name="subsidy">
+          </label>
+          <label class="full">
+            <span>補助身分</span>
+            <input type="text" name="subsidyTypes" placeholder="可用頓號、逗號或換行分隔">
+          </label>
+          <label class="full">
+            <span>備註</span>
+            <textarea name="notes" rows="4"></textarea>
+          </label>
+          <div class="modal-actions">
+            <button class="ghost-button" id="cancelEditButton" type="button">取消</button>
+            <button class="primary-button" type="submit">儲存修改</button>
+          </div>
+          <p id="editMessage" class="settings-message" aria-live="polite"></p>
+        </form>
+      </section>
+    </div>
+
+    <script type="module" src="admin.js?v=20261208-5"></script>
+  </body>
+</html>
